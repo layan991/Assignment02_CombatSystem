@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class AttackRange : MonoBehaviour
 {
-    [SerializeField] private EnemyController enemy;
+    public EnemyController enemy;
 
     private void Awake()
     {

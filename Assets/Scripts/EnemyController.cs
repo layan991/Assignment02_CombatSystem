@@ -3,7 +3,7 @@ using UnityEngine;
 public class EnemyController : MonoBehaviour
 {
     public float moveSpeed = 2f;
-
+    private bool playerInRange;
     private Health health;
     private Rigidbody2D rb;
     private Transform player;
@@ -38,6 +38,12 @@ public class EnemyController : MonoBehaviour
     {
         if (player == null || rb == null) return;
 
+        if (playerInRange)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         Vector2 target = new Vector2(player.position.x, rb.position.y);
         Vector2 newPosition = Vector2.MoveTowards(rb.position, target, moveSpeed * Time.fixedDeltaTime);
         rb.MovePosition(newPosition);
@@ -50,5 +56,12 @@ public class EnemyController : MonoBehaviour
         if (health == null) return;
 
         health.TakeDamage(damage);
+    }
+    
+    // Called by the AttackRange child trigger.
+    public void SetPlayerInRange(bool inRange)
+    {
+        playerInRange = inRange;
+        Debug.Log(gameObject.name + (inRange ? ": player entered range" : ": player left range"));
     }
 }

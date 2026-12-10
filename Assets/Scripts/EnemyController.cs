@@ -2,7 +2,11 @@ using UnityEngine;
 
 public class EnemyController : MonoBehaviour
 {
+    public float moveSpeed = 2f;
+
     private Health health;
+    private Rigidbody2D rb;
+    private Transform player;
 
     private void Awake()
     {
@@ -11,6 +15,32 @@ public class EnemyController : MonoBehaviour
         {
             Debug.LogError(gameObject.name + ": EnemyController needs a Health component.");
         }
+
+        rb = GetComponent<Rigidbody2D>();
+        if (rb == null)
+        {
+            Debug.LogError(gameObject.name + ": EnemyController needs a Rigidbody2D component.");
+        }
+    }
+
+    private void Start()
+    {
+        GameObject playerObject = GameObject.FindWithTag(Tags.Player);
+        if (playerObject == null)
+        {
+            Debug.LogError(gameObject.name + ": No object tagged Player found in the scene.");
+            return;
+        }
+        player = playerObject.transform;
+    }
+
+    private void FixedUpdate()
+    {
+        if (player == null || rb == null) return;
+
+        Vector2 target = new Vector2(player.position.x, rb.position.y);
+        Vector2 newPosition = Vector2.MoveTowards(rb.position, target, moveSpeed * Time.fixedDeltaTime);
+        rb.MovePosition(newPosition);
     }
 
     // Called by the player's PunchHitbox.

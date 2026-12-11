@@ -7,7 +7,8 @@ public class EnemyController : MonoBehaviour
     public int attackDamage = 30;
     public float attackCooldown = 2f;
     public float hitPoint = 0.5f;   // 0-1: how far into the attack animation the punch lands
-
+    public float blinkDuration = 1f;   // total blink time, in seconds
+    public int blinkCount = 4;         // how many times he flickers off and on
     private const string IdleState = "Idle";
     private const string AttackState = "Attack";
     private const string HurtState = "Hurt";
@@ -66,6 +67,13 @@ public class EnemyController : MonoBehaviour
             attackCooldown = 0f;
         }
         hitPoint = Mathf.Clamp01(hitPoint);
+        
+        if (blinkDuration <= 0f || blinkCount < 1)
+        {
+            Debug.LogWarning(gameObject.name + ": blinkDuration and blinkCount must be positive, using defaults.");
+            blinkDuration = 1f;
+            blinkCount = 4;
+        }
     }
 
     private void Start()
@@ -246,11 +254,36 @@ public class EnemyController : MonoBehaviour
         if (bodyCollider != null) bodyCollider.enabled = false;
 
         PlayAnimation(DeathState);
-
+        StartCoroutine(BlinkAndDisappear());
         if (GameManagerExists())
         {
             GameManager.Instance.PlayerWon();
         }
+    }
+    
+    private IEnumerator BlinkAndDisappear()
+    {
+        yield return null;   // let the Animator actually switch to Death
+
+        while (!IsAnimationFinished(DeathState))
+        {
+            yield return null;
+        }
+
+        if (spriteRenderer != null)
+        {
+            float interval = blinkDuration / (blinkCount * 2f);
+
+            for (int i = 0; i < blinkCount; i++)
+            {
+                spriteRenderer.enabled = false;
+                yield return new WaitForSeconds(interval);
+                spriteRenderer.enabled = true;
+                yield return new WaitForSeconds(interval);
+            }
+        }
+
+        Destroy(gameObject);
     }
 
     // ---------- Helpers ----------

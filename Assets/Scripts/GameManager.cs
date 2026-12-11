@@ -55,7 +55,26 @@ public class GameManager : MonoBehaviour
             resultText.gameObject.SetActive(true);
         }
 
+        DisablePlayerControl();   
+
         Debug.Log(message);
+    }
+
+    // Disabling a script stops its Update; PlayerCombat's OnDisable cancels a punch in progress.
+    private void DisablePlayerControl()
+    {
+        GameObject player = GameObject.FindWithTag(Tags.Player);
+        if (player == null)
+        {
+            Debug.LogWarning("GameManager: no object tagged Player found, cannot disable controls.");
+            return;
+        }
+
+        MonoBehaviour[] playerScripts = player.GetComponents<MonoBehaviour>();
+        for (int i = 0; i < playerScripts.Length; i++)
+        {
+            playerScripts[i].enabled = false;
+        }
     }
 
     private void OnDestroy()

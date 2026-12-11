@@ -435,17 +435,57 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 979314835334266279, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Size.x
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 979314835334266279, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Size.y
+      value: 1.2458277
+      objectReference: {fileID: 0}
+    - target: {fileID: 979314835334266279, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Offset.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 979314835334266279, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.62291384
+      objectReference: {fileID: 0}
+    - target: {fileID: 1682109958706978121, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Radius
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1682109958706978121, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Offset.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1682109958706978121, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5004961520430235779, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5004961520430235779, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5004961520430235779, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5902149374563749109, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
       propertyPath: m_Name
       value: Enemy_Base
       objectReference: {fileID: 0}
     - target: {fileID: 7463940424871572032, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.02
       objectReference: {fileID: 0}
     - target: {fileID: 7463940424871572032, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.07
       objectReference: {fileID: 0}
     - target: {fileID: 7463940424871572032, guid: c87a569e065f46541ab5c323fd0ed512, type: 3}
       propertyPath: m_LocalPosition.z

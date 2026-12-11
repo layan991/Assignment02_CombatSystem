@@ -1,0 +1,71 @@
+using UnityEngine;
+
+public class PunchHitbox : MonoBehaviour
+{
+    public int damage = 50;
+
+    private Collider2D hitbox;
+    private bool hasHit;
+
+    private void Awake()
+    {
+        hitbox = GetComponent<Collider2D>();
+
+        if (hitbox == null)
+        {
+            Debug.LogError("PunchHitbox needs a Collider2D.");
+            return;
+        }
+
+        if (damage <= 0)
+        {
+            Debug.LogWarning("Damage must be positive.");
+            damage = 50;
+        }
+
+        hitbox.enabled = false;
+    }
+
+    public void BeginPunch()
+    {
+        if (hitbox == null)
+            return;
+
+        hasHit = false;
+        hitbox.enabled = true;
+    }
+
+    public void EndPunch()
+    {
+        if (hitbox != null)
+            hitbox.enabled = false;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        TryHit(other);
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        TryHit(other);
+    }
+
+    private void TryHit(Collider2D other)
+    {
+        if (hitbox == null || !hitbox.enabled || hasHit)
+            return;
+
+        if (!other.CompareTag(Tags.Enemy))
+            return;
+
+        EnemyController enemy =
+            other.GetComponentInParent<EnemyController>();
+
+        if (enemy != null)
+        {
+            hasHit = true;
+            enemy.TakeHit(damage);
+        }
+    }
+}

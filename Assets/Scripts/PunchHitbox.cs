@@ -23,18 +23,17 @@ public class PunchHitbox : MonoBehaviour
             damage = 50;
         }
 
-        hitbox.enabled = false;
+        hitbox.enabled = false;   // starts off; the Attack animation switches it on and off
     }
 
-    public void BeginPunch()
+    // Called at the start of every punch so the new punch can hit once.
+    // The collider itself is enabled by the Attack animation.
+    public void StartNewPunch()
     {
-        if (hitbox == null)
-            return;
-
         hasHit = false;
-        hitbox.enabled = true;
     }
 
+    // Safety net: forces the hitbox off (e.g. when the game ends in the middle of a punch).
     public void EndPunch()
     {
         if (hitbox != null)

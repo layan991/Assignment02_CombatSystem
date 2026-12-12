@@ -331,11 +331,5 @@ public class EnemyController : MonoBehaviour
         }
         return true;
     }
-
-    // TEMPORARY test helper: right-click the component header while playing. DELETE before submitting.
-    [ContextMenu("TEST: Hit enemy for 50")]
-    private void TestHit()
-    {
-        TakeHit(50);
-    }
+    
 }

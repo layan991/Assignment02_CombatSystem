@@ -5,8 +5,9 @@ using UnityEngine.InputSystem;
 public class PlayerCombat : MonoBehaviour
 {
     public PunchHitbox punchHitbox;
-    public float punchDuration = 0.2f;
-    public float hitPoint = 0.5f;
+
+    private const string AttackState = "Attack";
+    private const string IdleState = "Idle";
 
     private Health health;
     private Animator animator;
@@ -25,17 +26,7 @@ public class PlayerCombat : MonoBehaviour
             Debug.LogError(
                 "PlayerCombat: Missing required component.");
             enabled = false;
-            return;
         }
-
-        if (punchDuration <= 0f)
-        {
-            Debug.LogWarning(
-                "Punch duration must be positive.");
-            punchDuration = 0.2f;
-        }
-
-        hitPoint = Mathf.Clamp01(hitPoint);
     }
 
     private void Update()
@@ -53,58 +44,31 @@ public class PlayerCombat : MonoBehaviour
     private IEnumerator Punch()
     {
         IsPunching = true;
+        punchHitbox.StartNewPunch();
 
-        animator.Play("Attack", 0, 0f);
+        animator.Play(AttackState, 0, 0f);
 
-        yield return null;
+        yield return null;   // let the Animator actually switch state
 
-        if (!animator.GetCurrentAnimatorStateInfo(0)
-                     .IsName("Attack"))
+        if (!animator.GetCurrentAnimatorStateInfo(0).IsName(AttackState))
         {
             Debug.LogError("Attack state is missing.");
             IsPunching = false;
             yield break;
         }
 
+        // The hitbox collider is switched on and off by keyframes inside the Attack clip.
+        // This loop only waits for the punch animation to finish.
         while (!health.IsDead() &&
-               animator.GetCurrentAnimatorStateInfo(0)
-                       .normalizedTime < hitPoint)
-        {
-            yield return null;
-        }
-
-        if (!health.IsDead())
-        {
-            punchHitbox.BeginPunch();
-
-            float elapsed = 0f;
-
-            while (elapsed < punchDuration &&
-                   !health.IsDead() &&
-                   animator.GetCurrentAnimatorStateInfo(0)
-                           .IsName("Attack") &&
-                   animator.GetCurrentAnimatorStateInfo(0)
-                           .normalizedTime < 1f)
-            {
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
-
-            punchHitbox.EndPunch();
-        }
-
-        while (!health.IsDead() &&
-               animator.GetCurrentAnimatorStateInfo(0)
-                       .IsName("Attack") &&
-               animator.GetCurrentAnimatorStateInfo(0)
-                       .normalizedTime < 1f)
+               animator.GetCurrentAnimatorStateInfo(0).IsName(AttackState) &&
+               animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
         {
             yield return null;
         }
 
         IsPunching = false;
 
-        animator.Play("Idle", 0, 0f);
+        animator.Play(IdleState, 0, 0f);
     }
 
     private void OnDisable()

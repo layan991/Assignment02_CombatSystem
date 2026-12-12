@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -6,9 +7,10 @@ public class EnemyController : MonoBehaviour
     public float moveSpeed = 2f;
     public int attackDamage = 30;
     public float attackCooldown = 2f;
-    public float hitPoint = 0.5f;   // 0-1: how far into the attack animation the punch lands
-    public float blinkDuration = 1f;   // total blink time, in seconds
-    public int blinkCount = 4;         // how many times he flickers off and on
+    public float hitPoint = 0.5f;
+    public float blinkDuration = 1f;
+    public int blinkCount = 4;
+
     private const string IdleState = "Idle";
     private const string AttackState = "Attack";
     private const string HurtState = "Hurt";
@@ -66,8 +68,9 @@ public class EnemyController : MonoBehaviour
             Debug.LogWarning(gameObject.name + ": attackCooldown can't be negative, using 0.");
             attackCooldown = 0f;
         }
+
         hitPoint = Mathf.Clamp01(hitPoint);
-        
+
         if (blinkDuration <= 0f || blinkCount < 1)
         {
             Debug.LogWarning(gameObject.name + ": blinkDuration and blinkCount must be positive, using defaults.");
@@ -115,13 +118,14 @@ public class EnemyController : MonoBehaviour
         }
 
         Vector2 target = new Vector2(player.position.x, rb.position.y);
-        Vector2 newPosition = Vector2.MoveTowards(rb.position, target, moveSpeed * Time.fixedDeltaTime);
+        Vector2 newPosition = Vector2.MoveTowards(
+            rb.position, target, moveSpeed * Time.fixedDeltaTime);
+
         rb.MovePosition(newPosition);
     }
 
     // ---------- Called by other scripts ----------
 
-    // Called by the AttackRange child trigger.
     public void SetPlayerInRange(bool inRange)
     {
         playerInRange = inRange;
@@ -133,6 +137,7 @@ public class EnemyController : MonoBehaviour
         else
         {
             StopAttacking();
+
             if (!isHurt && !isDead)
             {
                 PlayAnimation(IdleState);
@@ -140,13 +145,12 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    // Called by the player's PunchHitbox.
     public void TakeHit(int amount)
     {
         if (health == null || isDead) return;
 
         health.TakeDamage(amount);
-        StopAttacking();   // getting hurt cancels the attack
+        StopAttacking();
 
         if (health.IsDead())
         {
@@ -158,6 +162,7 @@ public class EnemyController : MonoBehaviour
         {
             StopCoroutine(hurtRoutine);
         }
+
         hurtRoutine = StartCoroutine(HurtRoutine());
     }
 
@@ -166,7 +171,7 @@ public class EnemyController : MonoBehaviour
     private void StartAttacking()
     {
         if (isDead || isHurt || IsPlayerDead()) return;
-        if (attackRoutine != null) return;   // already attacking
+        if (attackRoutine != null) return;
 
         attackRoutine = StartCoroutine(AttackLoop());
     }
@@ -186,18 +191,20 @@ public class EnemyController : MonoBehaviour
             yield return new WaitForSeconds(attackCooldown);
 
             PlayAnimation(AttackState);
-            yield return null;   // let the Animator actually switch state
+            yield return null;
 
             while (GetAnimationProgress(AttackState) < hitPoint)
             {
                 yield return null;
             }
+
             DealDamage();
 
             while (!IsAnimationFinished(AttackState))
             {
                 yield return null;
             }
+
             PlayAnimation(IdleState);
         }
 
@@ -235,7 +242,7 @@ public class EnemyController : MonoBehaviour
 
         if (playerInRange)
         {
-            StartAttacking();   // a brand-new loop, so the 2 second timer starts over
+            StartAttacking();
         }
     }
 
@@ -244,6 +251,7 @@ public class EnemyController : MonoBehaviour
         isDead = true;
 
         StopAttacking();
+
         if (hurtRoutine != null)
         {
             StopCoroutine(hurtRoutine);
@@ -255,15 +263,16 @@ public class EnemyController : MonoBehaviour
 
         PlayAnimation(DeathState);
         StartCoroutine(BlinkAndDisappear());
+
         if (GameManagerExists())
         {
             GameManager.Instance.PlayerWon();
         }
     }
-    
+
     private IEnumerator BlinkAndDisappear()
     {
-        yield return null;   // let the Animator actually switch to Death
+        yield return null;
 
         while (!IsAnimationFinished(DeathState))
         {
@@ -278,6 +287,7 @@ public class EnemyController : MonoBehaviour
             {
                 spriteRenderer.enabled = false;
                 yield return new WaitForSeconds(interval);
+
                 spriteRenderer.enabled = true;
                 yield return new WaitForSeconds(interval);
             }
@@ -297,9 +307,10 @@ public class EnemyController : MonoBehaviour
 
     private void PlayAnimation(string stateName)
     {
-        if (animator == null) return;
+        if (animator == null || !animator.isActiveAndEnabled)
+            return;
 
-        animator.Play(stateName, 0, 0f);   // always restart from the first frame
+        animator.Play(stateName, 0, 0f);
     }
 
     private float GetAnimationProgress(string stateName)
@@ -307,6 +318,7 @@ public class EnemyController : MonoBehaviour
         if (animator == null) return 1f;
 
         AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+
         if (!stateInfo.IsName(stateName)) return 0f;
 
         return stateInfo.normalizedTime;
@@ -329,7 +341,7 @@ public class EnemyController : MonoBehaviour
             Debug.LogError(gameObject.name + ": No GameManager in the scene.");
             return false;
         }
+
         return true;
     }
-    
 }
